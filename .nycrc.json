@@ -1,0 +1,1 @@
+{ "all": false, "include": ["src/**/*.{js,jsx}"], "exclude": ["src/__tests__/**", "src/setupTests.js"], "report-dir": "coverage-e2e" }
