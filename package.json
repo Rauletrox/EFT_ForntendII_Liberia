@@ -12,11 +12,11 @@
     "build": "vite build",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "cy:open": "cypress open",
-    "cy:run": "cypress run",
-    "e2e": "start-server-and-test e2e:servers \"http://localhost:4000/api/health|http://localhost:5173\" cy:run",
-    "e2e:servers": "concurrently -k \"npm:mock\" \"npm:dev:cov\"",
-    "e2e:coverage": "npm run e2e && nyc report --reporter=text-summary --reporter=html --report-dir=coverage-e2e && nyc check-coverage --lines 50"
+    "cy:open": "start-server-and-test e2e:servers \"http://localhost:4010/api/health|http://localhost:5183\" \"cypress open\"",
+    "cy:run": "start-server-and-test e2e:servers \"http://localhost:4010/api/health|http://localhost:5183\" \"cypress run\"",
+    "e2e": "npm run cy:run",
+    "e2e:servers": "concurrently -k \"cross-env PORT=4010 npm run mock\" \"cross-env API_PORT=4010 npm run dev:cov -- --port 5183 --strictPort\"",
+    "e2e:coverage": "npm run e2e && nyc report --reporter=text-summary --reporter=html --report-dir=coverage-e2e && nyc check-coverage --lines 50 --branches 51"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",

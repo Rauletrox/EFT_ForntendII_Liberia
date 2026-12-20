@@ -1,4 +1,4 @@
-import { obtenerUsuarios, obtenerGeneros, obtenerLibrosPorGenero, consultaGraphQL } from '../services/api.js';
+import { registrar, obtenerUsuarios, obtenerGeneros, obtenerLibrosPorGenero, consultaGraphQL } from '../services/api.js';
 import { mockFetch, usuariosMock } from './mocks.js';
 
 describe('services/api', () => {
@@ -24,12 +24,29 @@ describe('services/api', () => {
     expect(opts.method).toBe('POST');
     expect(JSON.parse(opts.body).variables).toEqual({ genero: 'Novela', limite: 10 });
   });
-  test('GraphQL: propaga errores del esquema', async () => {
-    global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ errors: [{ message: 'Campo inválido' }] }) }));
-    await expect(consultaGraphQL('{ x }')).rejects.toThrow('Campo inválido');
+  test('GraphQL: muestra un mensaje en español ante errores del esquema', async () => {
+    global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ errors: [{ message: 'Unknown field' }] }) }));
+    await expect(consultaGraphQL('{ x }')).rejects.toThrow('No se pudo completar la consulta al catálogo.');
   });
   test('GraphQL: error HTTP', async () => {
     mockFetch({ fallar: ['/graphql'] });
     await expect(consultaGraphQL('{ x }')).rejects.toThrow('Error 500 en GraphQL');
   });
+});
+
+test('registro con servidor desactualizado que responde HTML', async () => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: false, status: 404, headers: new Headers({ 'content-type': 'text/html' }),
+  });
+  await expect(registrar('usuarios', {})).rejects.toThrow('Reinicia el servidor');
+});
+
+test('oculta errores técnicos de conexión, formato y registro', async () => {
+  global.fetch = jest.fn()
+    .mockRejectedValueOnce(new Error('Failed to fetch'))
+    .mockResolvedValueOnce({ json: async () => { throw new SyntaxError('The string did not match the expected pattern.'); } })
+    .mockResolvedValueOnce({ ok: false, json: async () => ({ error: 'Internal server error' }) });
+  await expect(obtenerUsuarios()).rejects.toThrow('No se pudo conectar');
+  await expect(registrar('usuarios', {})).rejects.toThrow('respuesta inesperada');
+  await expect(registrar('prestamos', {})).rejects.toThrow('No se pudo guardar');
 });

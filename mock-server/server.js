@@ -1,3 +1,4 @@
+import { registros } from './registros.js';
 // ============================================================
 // SERVIDOR MOCK: expone los mismos datos por REST y por GraphQL
 // Ejecutar: npm run mock  -> http://localhost:4000
@@ -10,6 +11,7 @@ import { generos, usuariosConPrestamos, librosPorGenero } from './data.js';
 
 const app = express();
 app.use(cors());
+app.use('/api', registros);
 
 // ---------------- REST ----------------
 app.get('/api/health', (_req, res) => res.json({ ok: true }));

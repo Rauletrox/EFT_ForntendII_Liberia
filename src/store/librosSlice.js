@@ -1,4 +1,5 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { registrarEntrega, registrarPrestamo } from './registros.js';
+import { createSlice, createAsyncThunk, isAnyOf } from '@reduxjs/toolkit';
 import { obtenerGeneros, obtenerLibrosPorGenero } from '../services/api.js';
 
 export const cargarGeneros = createAsyncThunk('libros/cargarGeneros', obtenerGeneros);   // REST
@@ -19,6 +20,11 @@ const librosSlice = createSlice({
       .addCase(cargarLibros.pending, (s) => { s.estadoLibros = 'cargando'; s.errorLibros = null; })
       .addCase(cargarLibros.fulfilled, (s, a) => { s.estadoLibros = 'listo'; s.porGenero[a.meta.arg] = a.payload; })
       .addCase(cargarLibros.rejected, (s, a) => { s.estadoLibros = 'error'; s.errorLibros = a.error.message; });
+    b.addMatcher(isAnyOf(registrarPrestamo.fulfilled, registrarEntrega.fulfilled), (s, a) => {
+      const { libro } = a.payload;
+      if (!s.porGenero[libro.genero]) return;
+      s.porGenero[libro.genero] = s.porGenero[libro.genero].map((l) => l.isbn === libro.isbn ? libro : l);
+    });
   },
 });
 

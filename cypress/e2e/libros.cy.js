@@ -1,10 +1,14 @@
 // E2E del filtro por género (GraphQL)
 describe('Libros por género', () => {
   beforeEach(() => {
-    cy.intercept('POST', '/graphql').as('graphql');
+    cy.intercept('POST', '/graphql', (req) => {
+      const genero = req.body.variables.genero;
+      if (genero === 'Novela') req.alias = 'novelas';
+      if (genero === 'Fantasía') req.alias = 'fantasia';
+    });
     cy.visit('/');
     cy.get('[data-cy=tab-libros]').click();
-    cy.wait('@graphql');
+    cy.wait('@novelas');
   });
 
   it('muestra como máximo 10 libros por género (Novela tiene 12)', () => {
@@ -25,7 +29,7 @@ describe('Libros por género', () => {
 
   it('filtra por otro género y envía la variable correcta a GraphQL', () => {
     cy.contains('[data-cy=genero-btn]', 'Fantasía').click();
-    cy.wait('@graphql').its('request.body.variables').should('deep.equal', { genero: 'Fantasía', limite: 10 });
+    cy.wait('@fantasia').its('request.body.variables').should('deep.equal', { genero: 'Fantasía', limite: 10 });
     cy.location('pathname').should('include', '/libros/Fant'); // el género queda en la URL (React Router)
     cy.get('[data-cy=libro-card]').should('have.length', 3);
     cy.contains('[data-cy=libro-card]', 'Un mago de Terramar').contains('Ninguna copia prestada');

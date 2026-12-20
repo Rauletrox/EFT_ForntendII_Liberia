@@ -1,7 +1,11 @@
+import { useState } from 'react';
+import RegistroPrestamo from './RegistroPrestamo.jsx';
 import { formatearFecha, porcentajeOcupacion } from '../utils/formato.js';
 
 export default function LibroCard({ libro }) {
   const { titulo, autor, isbn, copiasTotales, copiasPrestadas, copiasDisponibles, prestatarios } = libro;
+  const [abierto, setAbierto] = useState(false);
+  const [mensaje, setMensaje] = useState('');
   const ocupacion = porcentajeOcupacion(copiasPrestadas, copiasTotales);
   return (
     <article className="tarjeta flex flex-col" data-cy="libro-card">
@@ -33,6 +37,17 @@ export default function LibroCard({ libro }) {
               ))}
             </ul>
           </>
+        )}
+      </div>
+      <div className="mt-auto pt-4">
+        {mensaje && <p role="status" className="text-sm mb-2 text-green-700">{mensaje}</p>}
+        {abierto ? (
+          <RegistroPrestamo libro={libro} cerrar={(texto) => { setAbierto(false); setMensaje(texto); }} />
+        ) : (
+          <button className="accion w-full" disabled={copiasDisponibles <= 0}
+            onClick={() => { setMensaje(''); setAbierto(true); }}>
+            {copiasDisponibles > 0 ? 'Solicitar préstamo' : 'Sin copias disponibles'}
+          </button>
         )}
       </div>
     </article>
